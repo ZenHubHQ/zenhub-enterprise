@@ -71,7 +71,6 @@ kraken-webapp
 admin-ui
 raptor-api
 toad-api
-toad-websocket
 devsite
 pgbouncer
 )
@@ -81,7 +80,6 @@ raptor-api
 raptor-cable
 raptor-webhook
 toad-api
-toad-websocket
 )
 
 SERVICES=(
@@ -97,7 +95,6 @@ raptor-api
 raptor-webhook
 raptor-cable
 toad-api
-toad-websocket
 )
 
 CACHES=(
@@ -192,7 +189,7 @@ do
 done
 
 echo "         Deleting Deprecated Resources"
-kubectl -n $NAMESPACE delete deploy/toad-worker deploy/toad-cron sa/toad-automount-sa-token-false-worker sa/toad-automount-sa-token-false-cron --ignore-not-found
+kubectl -n $NAMESPACE delete deploy/toad-worker deploy/toad-cron deploy/toad-websocket hpa/toad-websocket svc/toad-websocket sa/toad-automount-sa-token-false-worker sa/toad-automount-sa-token-false-cron sa/toad-automount-sa-token-false-websocket ingress/ingress-zhe-websocket --ignore-not-found
 
 echo "         Deleting Caches"
 for c in "${CACHES[@]}"

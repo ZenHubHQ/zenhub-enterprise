@@ -29,16 +29,6 @@ spec:
   minReplicas: 2
 
 ---
-# toad-websocket
-apiVersion: autoscaling/v2
-kind: HorizontalPodAutoscaler
-metadata:
-  name: toad-websocket
-spec:
-  maxReplicas: 2
-  minReplicas: 2
-
----
 # nginx-gateway
 apiVersion: apps/v1
 kind: Deployment
