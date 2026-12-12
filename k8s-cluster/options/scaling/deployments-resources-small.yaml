@@ -56,25 +56,6 @@ spec:
               memory: 500M
 
 ---
-# toad-websocket
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: toad-websocket
-spec:
-  template:
-    spec:
-      containers:
-        - name: toad-websocket
-          resources:
-            limits:
-              cpu: 500m
-              memory: 2500M
-            requests:
-              cpu: 200m
-              memory: 500M
-
----
 # raptor-sidekiq-worker
 apiVersion: apps/v1
 kind: Deployment
@@ -130,44 +111,6 @@ spec:
             limits:
               cpu: 500m
               memory: 2500M
-
----
-# toad-cron
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: toad-cron
-spec:
-  template:
-    spec:
-      containers:
-        - name: toad-cron
-          resources:
-            limits:
-              cpu: 500m
-              memory: 2500M
-            requests:
-              cpu: 200m
-              memory: 500M
-
----
-# toad-worker
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: toad-worker
-spec:
-  template:
-    spec:
-      containers:
-        - name: toad-worker
-          resources:
-            limits:
-              cpu: 500m
-              memory: 2500M
-            requests:
-              cpu: 200m
-              memory: 500M
 
 ---
 # raptor-db-migrate

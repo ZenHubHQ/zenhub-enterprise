@@ -196,12 +196,6 @@
     - spec.rules.0.host
   - select:
       kind: Ingress
-      name: ingress-zhe-websocket
-    fieldPaths:
-    - spec.tls.0.hosts.0
-    - spec.rules.0.host
-  - select:
-      kind: Ingress
       name: ingress-zhe-raptor-api-public
     fieldPaths:
     - spec.tls.0.hosts.0

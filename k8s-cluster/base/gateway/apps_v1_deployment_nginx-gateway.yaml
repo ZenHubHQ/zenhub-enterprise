@@ -48,11 +48,6 @@ spec:
             configMapKeyRef:
               key: webhook
               name: zhe-gw-vars
-        - name: SOCKET
-          valueFrom:
-            configMapKeyRef:
-              key: socket
-              name: zhe-gw-vars
         - name: ACTIONCABLE
           valueFrom:
             configMapKeyRef:

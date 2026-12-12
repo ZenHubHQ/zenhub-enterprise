@@ -304,8 +304,6 @@ The main requirement from the application side is:
 - `admin-ui` service on port 80 or 443 for the Administration Panel
 - `devsite` service on port 80 or 443 for the GraphiQL Explorer
 
-There is a secondary requirement for mid-size and larger environments where the `toad-websocket` pod will need to run more than 1 replica. In this situation, cookie-based sticky sessions must be enabled, and a server snippet must be used for a path rewrite. We have found that NGINX Ingress supports this, hence our recommendation.
-
 The provided manifests expose Zenhub behind a single ClusterIP service, listening on ports 80 and 443. You will need to set up and configure HTTPS through your Ingress (public-facing SSL configuration is not within the scope of "Zenhub for Kubernetes").
 
 An example of the ClusterIP definition:
