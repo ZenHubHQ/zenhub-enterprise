@@ -100,21 +100,3 @@ metadata:
   name: raptor-admin
 spec:
   replicas: 2
-
----
-# toad-cron
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: toad-cron
-spec:
-  replicas: 2
-
----
-# toad-worker
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: toad-worker
-spec:
-  replicas: 2

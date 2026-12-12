@@ -68,9 +68,7 @@ raptor-admin
 raptor-cable
 raptor-webhook
 kraken-webapp
-toad-worker
 admin-ui
-toad-cron
 raptor-api
 toad-api
 toad-websocket
@@ -192,6 +190,9 @@ for d in "${DEPLOYMENTS[@]}"
 do
     kubectl -n $NAMESPACE delete deploy/$d --ignore-not-found
 done
+
+echo "         Deleting Deprecated Resources"
+kubectl -n $NAMESPACE delete deploy/toad-worker deploy/toad-cron sa/toad-automount-sa-token-false-worker sa/toad-automount-sa-token-false-cron --ignore-not-found
 
 echo "         Deleting Caches"
 for c in "${CACHES[@]}"

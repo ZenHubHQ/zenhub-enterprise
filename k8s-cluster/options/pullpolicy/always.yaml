@@ -13,36 +13,12 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: toad-cron
-spec:
-  template:
-    spec:
-      containers:
-        - name: toad-cron
-          imagePullPolicy: Always
-
----
-apiVersion: apps/v1
-kind: Deployment
-metadata:
   name: toad-websocket
 spec:
   template:
     spec:
       containers:
         - name: toad-websocket
-          imagePullPolicy: Always
-
----
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: toad-worker
-spec:
-  template:
-    spec:
-      containers:
-        - name: toad-worker
           imagePullPolicy: Always
 
 ---

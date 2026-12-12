@@ -12,29 +12,7 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: toad-cron
-spec:
-  template:
-    spec:
-      imagePullSecrets:
-        - name: zenhub-docker-registry-credentials
-
----
-apiVersion: apps/v1
-kind: Deployment
-metadata:
   name: toad-websocket
-spec:
-  template:
-    spec:
-      imagePullSecrets:
-        - name: zenhub-docker-registry-credentials
-
----
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: toad-worker
 spec:
   template:
     spec:

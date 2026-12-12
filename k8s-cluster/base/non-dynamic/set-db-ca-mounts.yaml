@@ -26,62 +26,12 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: toad-cron
-spec:
-  template:
-    spec:
-      containers:
-        - name: toad-cron
-          volumeMounts:
-            - mountPath: /var/ca-bundle/mongo
-              name: mongo-ca-bundle
-              readOnly: true
-            - mountPath: /var/ca-bundle/postgres
-              name: postgres-ca-bundle
-              readOnly: true
-      volumes:
-        - name: mongo-ca-bundle
-          secret:
-            secretName: mongo-ca-bundle
-        - name: postgres-ca-bundle
-          secret:
-            secretName: postgres-ca-bundle
-
----
-apiVersion: apps/v1
-kind: Deployment
-metadata:
   name: toad-websocket
 spec:
   template:
     spec:
       containers:
         - name: toad-websocket
-          volumeMounts:
-            - mountPath: /var/ca-bundle/mongo
-              name: mongo-ca-bundle
-              readOnly: true
-            - mountPath: /var/ca-bundle/postgres
-              name: postgres-ca-bundle
-              readOnly: true
-      volumes:
-        - name: mongo-ca-bundle
-          secret:
-            secretName: mongo-ca-bundle
-        - name: postgres-ca-bundle
-          secret:
-            secretName: postgres-ca-bundle
-
----
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: toad-worker
-spec:
-  template:
-    spec:
-      containers:
-        - name: toad-worker
           volumeMounts:
             - mountPath: /var/ca-bundle/mongo
               name: mongo-ca-bundle
