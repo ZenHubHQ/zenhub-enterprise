@@ -681,6 +681,18 @@ Two types of upgrades will have to be conducted:
 1. Occasional infrastructure upgrades
 2. Frequent application updates
 
+**Upgrading from a release that required RabbitMQ**
+
+Zenhub Enterprise no longer requires RabbitMQ. Use the target release's new
+manifests and matching application images. Changing image tags alone would keep
+the references to `rabbitmq_url`, and pods cannot start if you remove that value
+while the references remain.
+
+Keep your RabbitMQ broker and your previous `kustomization.yaml` until you are
+sure you will not roll back, because earlier releases fail their health checks
+without RabbitMQ. After that, you can remove `rabbitmq_url` from your
+`kustomization.yaml` and decommission the broker.
+
 #### 5.1.1 Infrastructure Upgrades
 
 Infrastructure upgrades are related to the Kubernetes resources themselves.
