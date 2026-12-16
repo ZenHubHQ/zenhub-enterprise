@@ -588,11 +588,6 @@ spec:
             secretKeyRef:
               key: mongo_url
               name: configuration
-        - name: TOAD_RABBITMQ_URL
-          valueFrom:
-            secretKeyRef:
-              key: rabbitmq_url
-              name: configuration
         - name: CABLE_REDIS_URL
           valueFrom:
             secretKeyRef:

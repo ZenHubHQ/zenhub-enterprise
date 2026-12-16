@@ -15,10 +15,9 @@
   - [2.3 Kubernetes](#23-kubernetes)
   - [2.4 PostgreSQL](#24-postgresql)
   - [2.5 MongoDB](#25-mongodb)
-  - [2.6 RabbitMQ](#26-rabbitmq)
-  - [2.7 Redis](#27-redis)
-  - [2.8 File and Image Storage](#28-file-and-image-storage)
-  - [2.9 Zenhub Enterprise On-Premise License](#29-zenhub-enterprise-on-premise-license)
+  - [2.6 Redis](#26-redis)
+  - [2.7 File and Image Storage](#27-file-and-image-storage)
+  - [2.8 Zenhub Enterprise On-Premise License](#28-zenhub-enterprise-on-premise-license)
 - [3. Configuration](#3-configuration)
   - [3.1 Docker Registry](#31-docker-registry)
     - [3.1.1 Using your private registry](#311-using-your-private-registry)
@@ -120,17 +119,13 @@ Zenhub will require a connection to a MongoDB database. We recommend using the l
 
 > ⚠️ **NOTE:** We strongly recommend running this database outside the Kubernetes cluster via a database provider.
 
-### 2.6 RabbitMQ
-
-Zenhub will require a connection to RabbitMQ. We recommend the latest 3.x version.
-
-### 2.7 Redis
+### 2.6 Redis
 
 Zenhub makes use of 1 externally managed Redis instance. This Redis instance is used by our `raptor-sidekiq-worker` service requires data persistence. We recommend the latest 7.x version.
 
 > There are two additional Redis instances that will run inside the cluster via our configuration. You do not need to manage these.
 
-### 2.8 File and Image Storage
+### 2.7 File and Image Storage
 
 Zenhub requires two S3-API compatible object storage buckets. One to store files (PDFs, Word documents, etc...) and another to store images and videos which are attached to issues through Zenhub's web app (files and images attached to issues using the Zenhub extension are stored by GitHub).
 
@@ -154,7 +149,7 @@ IAM credentials are used by Zenhub to write (`put`) objects and to create tempor
 To read (`get`) images and allow users to see uploaded images embedded in the issue page, the cluster nodes or network need to have proper access. Take a look at our [Terraform](https://github.com/ZenhubHQ/zenhub-enterprise/blob/master/terraform-aws-zhe-backend/buckets.tf) for an example bucket policy.
 
 
-### 2.9 Zenhub Enterprise On-Premise License
+### 2.8 Zenhub Enterprise On-Premise License
 
 Zenhub Enterprise On-Premise requires a license to run. This license is an encoded string that is entered as the `enterprise_license_token` secret in the main `kustomization.yaml` file. Please contact your Customer Success Manager to receive your token. For new customers, please visit https://www.zenhub.com/enterprise to get in touch with us.
 
@@ -644,7 +639,7 @@ kubectl logs <sanitycheck-pod-name>
 
 The sanity check will:
 
-- Ensure a connection can be established to MongoDB, PostgreSQL, RabbitMQ and Redis.
+- Ensure a connection can be established to MongoDB, PostgreSQL, and Redis.
   - Hostname resolves
   - Port is open
   - Credentials exist to open database/cache connection
@@ -685,6 +680,18 @@ Two types of upgrades will have to be conducted:
 
 1. Occasional infrastructure upgrades
 2. Frequent application updates
+
+**Upgrading from a release that required RabbitMQ**
+
+Zenhub Enterprise no longer requires RabbitMQ. Use the target release's new
+manifests and matching application images. Changing image tags alone would keep
+the references to `rabbitmq_url`, and pods cannot start if you remove that value
+while the references remain.
+
+Keep your RabbitMQ broker and your previous `kustomization.yaml` until you are
+sure you will not roll back, because earlier releases fail their health checks
+without RabbitMQ. After that, you can remove `rabbitmq_url` from your
+`kustomization.yaml` and decommission the broker.
 
 #### 5.1.1 Infrastructure Upgrades
 

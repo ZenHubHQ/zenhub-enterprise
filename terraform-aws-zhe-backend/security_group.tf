@@ -66,16 +66,6 @@ resource "aws_security_group_rule" "zhe_ingress_postgres" {
   security_group_id = aws_security_group.zhe_vpc.id
 }
 
-resource "aws_security_group_rule" "zhe_ingress_mq" {
-  count             = var.create_mq ? 1 : 0
-  type              = "ingress"
-  from_port         = var.mq_port
-  to_port           = var.mq_port
-  protocol          = "tcp"
-  cidr_blocks       = [data.aws_vpc.zhe.cidr_block]
-  security_group_id = aws_security_group.zhe_vpc.id
-}
-
 # Network ACL
 
 resource "aws_network_acl" "zhe" {
@@ -133,16 +123,4 @@ resource "aws_network_acl_rule" "zhe_ingress_postgres" {
   cidr_block     = data.aws_vpc.zhe.cidr_block
   from_port      = var.postgres_port
   to_port        = var.postgres_port
-}
-
-resource "aws_network_acl_rule" "zhe_ingress_mq" {
-  count          = var.create_mq ? 1 : 0
-  network_acl_id = aws_network_acl.zhe.id
-  rule_number    = 400
-  egress         = false
-  protocol       = "tcp"
-  rule_action    = "allow"
-  cidr_block     = data.aws_vpc.zhe.cidr_block
-  from_port      = var.mq_port
-  to_port        = var.mq_port
 }

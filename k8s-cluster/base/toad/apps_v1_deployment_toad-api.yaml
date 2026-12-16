@@ -251,11 +251,6 @@ spec:
             secretKeyRef:
               key: mongo_url
               name: configuration
-        - name: RABBITMQ_URI
-          valueFrom:
-            secretKeyRef:
-              key: rabbitmq_url
-              name: configuration
         - name: INTERNAL_AUTH_TOKEN
           valueFrom:
             secretKeyRef:

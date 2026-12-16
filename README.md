@@ -71,7 +71,6 @@ Please note the following:
 - Raptor and Toad are both made up of several microservices (eg. `raptor-admin`, `raptor-api`, etc...)
 - Zenhub requires the use of two databases: **MongoDB** and **PostgreSQL**.
 - Zenhub requires the use of one instance of **Redis**. We recommend this instance is managed externally (internal for Zenhub as a VM) as it requires data persistence.
-- Zenhub requires the use of a message broker via **RabbitMQ**.
 - Zenhub services will require a persistent connection to your GitHub Enterprise Server.
 - Zenhub Enterprise On-Premise *cannot* be used with GitHub.com. For use with [GitHub.com](https://github.com), please visit [Zenhub.com](https://zenhub.com).
 
