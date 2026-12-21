@@ -154,45 +154,6 @@ variable "documentdb_vars" {
   }
 }
 
-# RabbitMQ
-
-variable "create_mq" {
-  description = "Create MQ RabbitMQ resources"
-  type        = bool
-  default     = true
-}
-
-variable "mq_port" {
-  description = "RabbitMQ port"
-  type        = number
-  default     = 5671
-}
-
-variable "mq_user" {
-  description = "RabbitMQ user"
-  type        = string
-  default     = "toad"
-}
-
-variable "mq_engine_version" {
-  description = "RabbitMQ engine version"
-  type        = string
-  default     = "3.8.11"
-}
-
-variable "mq_vars" {
-  description = "Variables for Redis"
-  type = object({
-    instance_type   = string
-    deployment_mode = string
-  })
-  default = {
-    instance_type   = "mq.t3.micro"
-    deployment_mode = "SINGLE_INSTANCE"
-  }
-}
-
-
 # DB connection TLS
 
 variable "db_connection_tls" {
