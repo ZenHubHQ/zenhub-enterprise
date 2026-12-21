@@ -23,6 +23,9 @@
 #### MongoDB Requirement
 - [ ] Deploy a MongoDB version 5.0 database.
 
+#### RabbitMQ Requirement
+- [ ] Deploy RabbitMQ. (A few options here are a pod in a cluster, AmazonMQ, CloudAMQP)
+
 #### Redis Requirement
 - [ ] Deploy an instance of Redis. 
 

@@ -201,6 +201,8 @@ secretGenerator:
       - cable_redis_url=redis://<redis_username>:<redis_password>@<redis_hostname>:<redis_port>/1
       # [EDIT] The full standard full credentials URI for Redis
       - graphql_redis_url=redis://<redis_username>:<redis_password>@<redis_hostname>:<redis_port>/2
+      # [EDIT] The standard full credentials URI for RabbitMQ. Remove the 's' from amqps if not using TLS on RabbitMQ. Refer to https://www.rabbitmq.com/uri-spec.html for the proper syntax if using Virtual Hosts (vhosts).
+      - rabbitmq_url=amqps://<rabbitmq_username>:<rabbitmq_password>@<rabbitmq_hostname>:<rabbitmq_port>
       # [EDIT] The secret for the GitHub OAuth app. See github_app_id above.
       - github_app_secret=<github_oauth_app_secret>
       # [EDIT] Bucket secret access key

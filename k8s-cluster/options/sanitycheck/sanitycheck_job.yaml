@@ -37,6 +37,11 @@ spec:
                 secretKeyRef:
                   name: configuration
                   key: mongo_url
+            - name: RABBITMQ_URI
+              valueFrom:
+                secretKeyRef:
+                  name: configuration
+                  key: rabbitmq_url
             - name: GITHUB_ENTERPRISE_HOST
               valueFrom:
                 configMapKeyRef:
