@@ -37,6 +37,7 @@
   - [4.3 Application Check](#43-application-check)
   - [4.4 Publish the Chrome and Firefox Extensions](#44-publish-the-chrome-and-firefox-extensions)
 - [5. Upgrades](#5-upgrades)
+  - [Security patches](#security-patches)
   - [5.1 Prerequisites](#51-prerequisites)
   - [5.2 Preparing to Upgrade](#52-preparing-to-upgrade)
   - [5.3 Upgrading](#53-upgrading)
@@ -585,6 +586,24 @@ Zenhub Enterprise Server is continuously evolving, bringing in new features and 
 
 We highly suggest updating your instance _at least_ once every 12 months to avoid issues related to outdated software.
 
+### Security patches
+
+In `w.x.y.z`, `w.x.y` identifies the base release and `z` is the security patch number, starting at zero. For example, `4.5.1.0` is the first security patch for `4.5.1`.
+
+Run `zhe-config --version` to check your installed version. The installer compares the base versions and selects the upgrade path automatically.
+
+- If the base versions match, the installer applies the newer patch as an **image-only update**. It imports the application images and rolls out the affected deployments. No database migration or manual restart is needed.
+- If the target base release is newer, the installer runs a **full VM upgrade** with the patched images and any required migrations.
+
+Check the [release notes](https://github.com/ZenHubHQ/zenhub-enterprise/releases) for supported starting versions.
+
+| Installed version | Result with the 4.5.1.0 bundle |
+|---|---|
+| 4.5.1 | Image-only update |
+| 4.4.6 or 4.5.0 | Full VM upgrade directly to 4.5.1.0 |
+| 4.5.1.0 | Stops because the patch is already installed |
+| Any newer version, including 4.5.2 | Stops to prevent a downgrade |
+
 ### 5.1 Prerequisites
 
 To successfully upgrade, ensure you have sufficient disk space available on your VM. Your disk should be at least 20% free, and you want to ensure you do not reach 90% utilization after the upgrade as this can cause adverse affects on the stability of Zenhub Enterprise. You can check the [Disk Management](#67-disk-management) documentation to see how to check and increase disk space if needed.
@@ -605,9 +624,7 @@ If you cannot download the file directly to your instance, you can download it t
 
 > ⚠️ **NOTE:** The file integrity is checked automatically via an integrated **checksum** when the upgrade is run. If you want to check the file integrity without running the upgrade, run `bash zhe_upgrade.run --check`
 
-3. Finally, **we highly recommend taking a VM or disk snapshot of your VM**. This will allow you to roll back to the previous version if you encounter any issues during or after the upgrade. To ensure data integrity, we recommend taking a snapshot of your VM while it is powered off, or while the Zenhub application is in maintenance mode to ensure background jobs are not running.
-
-> ⚠️ **NOTE:** If your hypervisor does not support VM snapshots, you can take a snapshot of the disk instead. This will allow you to restore the disk to the previous state if needed.
+3. Before upgrading, we recommend [backing up your data](#631-backup) and taking a VM or disk snapshot. Take the snapshot with the VM powered off or Zenhub in maintenance mode to prevent background jobs from running.
 
 ### 5.3 Upgrading
 
@@ -631,28 +648,37 @@ You can list all tmux sessions by running: `tmux ls`
 
 2. Once the upgrade is complete, be sure you are connected to the "upgrade" tmux session and then end the tmux session by running: `exit`
 
-> ⚠️ **NOTE:** If you observe any problems during or after the upgrade, please record the problem and [contact our team](mailto:enterprise@zenhub.com) with the details, including your upgrade log which can be found as `/var/log/zenhub/zhe-upgrade-<timestamp>`. Then, feel free to revert your instance to the previous version using the VM or disk snapshot you took before the upgrade.
->
-> If you are unable to use a VM or disk snapshot to revert, there is a data backup created during the start of the upgrade process that you can use to restore your instance to the previous version. You can find the backup in `/opt/snapshots` timestamped with the date the upgrade was run. In this situation, please [contact our team](mailto:enterprise@zenhub.com) for assistance.
+3. After a full VM upgrade, [republish the Chrome and Firefox extensions](#611-publishing-the-chrome-and-firefox-extensions). For an image-only update, check the release notes to see if you need to republish them.
 
-3. Publish an update to the Chrome and Firefox extensions. See section [6.1.1](#611-publishing-the-chrome-and-firefox-extensions) for more information.
+#### If an upgrade fails
+
+**Image-only update**
+
+The installer saves the images and files it replaces and tries to restore them if the rollout fails. Keep the original bundle and the recovery files in `/opt/zenhub/image-patch-<target-version>`. An image-only update does not create a database backup in `/opt/snapshots`.
+
+If the installer reports an unfinished patch, use the original bundle to roll back. Rolling back can reintroduce security vulnerabilities.
+
+```bash
+bash zhe_upgrade.run -- rollback
+```
+
+If rollback fails, keep the recovery files and [contact Zenhub Support](mailto:enterprise@zenhub.com).
+
+**Full VM upgrade**
+
+[Contact Zenhub Support](mailto:enterprise@zenhub.com) with the upgrade log from `/var/log/zenhub/zhe-upgrade-<timestamp>.log`. You can restore your VM or disk snapshot. If you can't restore a snapshot, Support can help you check for a pre-upgrade backup in `/opt/snapshots`.
 
 ### 5.4 Resuming Upgrades After a Failure
 
-We have added an option to resume from a failing upgrade. This functionality was introduced because upgrades can take a long time to complete.
+Use `resume` only for an interrupted full VM upgrade. For an image-only update, follow the [recovery instructions](#if-an-upgrade-fails).
 
-> ⚠️ **NOTE:** Before resuming the upgrade, please contact [enterprise@zenhub.com](mailto:enterprise@zenhub.com) to ensure that your environment can safely resume from where it failed.
+Before resuming, [contact Zenhub Support](mailto:enterprise@zenhub.com) to confirm that it is safe to continue.
 
-To resume from a failed upgrade, follow these steps:
+1. Run the same upgrade bundle with the original version number. For example, if the upgrade started on 4.4.6 and you saved the bundle as `zhe_upgrade.run`, run the following command.
 
-1. Run the following command:
-  ```bash
-  ./<upgrade bundle file> resume <zhe version you are upgrading from>
-  ```
-  - Example:
-    ```bash
-    ./zhe_upgrade_4.5.1.run resume
-    ```
+   ```bash
+   bash zhe_upgrade.run -- resume 4.4.6
+   ```
 
 2. The command will prompt you to select the stage from which you wish to resume the upgrade. Refer to the output of your previous upgrade run to identify the last printed stage.
   - Example log:
@@ -929,22 +955,22 @@ zhe-config --update-license $(pwd)/configuration.yaml
 
 ### 6.9 K3s Certificate Rotation (401 Unauthorized)
 
-If you encounter a situation where you running a backup, support bundle, or upgrade, and you see a `401 Unauthorized` error message, your Kubernetes certificates have likely expired. These certificates are used to establish trust with the K8s API and are automatically refreshed whenever you perform a Zenhub upgrade.
+If a backup, support bundle or upgrade returns `401 Unauthorized`, check whether your Kubernetes certificates have expired. A full VM upgrade refreshes these certificates. An image-only security patch leaves them unchanged.
 
-If Zenhub has not been updated within the last 12 months and the certs have expired, they can be updated by running the following command to restart the systemd service called `k3s`, which will renew the certificates if they are expired or are within 90 days of expiring:
+To renew expired certificates or those due to expire within 90 days, restart `k3s`.
 
 ```bash
 sudo systemctl restart k3s
 ```
 
-In order to proactively manage these certificates, we suggest regularly updating Zenhub, at a minimum of once every 12 months. You can confirm when your certificates will expire by running:
+Check the certificate expiration dates with the following commands.
 
 ```bash
 sudo su
 for i in `ls /opt/k3s/server/tls/*.crt`; do echo $i; openssl x509 -enddate -noout -in $i; done
 ```
 
-Then, take note of when your certificates expire and plan to either perform a Zenhub upgrade or restart the `k3s` service running on your VM within that 90 day period.
+Plan a full VM upgrade or restart `k3s` during the 90 days before expiration.
 
 
 ### 6.10 User management
@@ -1170,7 +1196,7 @@ kubectl -n kube-system logs -f -l "app.kubernetes.io/name=fluentd-logging" --tai
 
 - Log in to the app, generate some changes and you should see them appear in your external log aggregator.
 
-> Disclaimer: At the moment, the Zenhub upgrade process overrides `${ZENHUB_HOME}/kustomizations/fluentd`. You will have to repeat section 6.1.3 after a Zenhub upgrade if you are running the `prepare-cluster.sh` script or wish to restart Fluentd.
+> A full VM upgrade overwrites `${ZENHUB_HOME}/kustomizations/fluentd`. After a full upgrade, [reapply your custom Fluentd settings](#813-update-the-fluentd-daemonset) before running `prepare-cluster.sh` or restarting Fluentd.
 
 ### 8.2 Reverting to the Default Log Configuration
 
